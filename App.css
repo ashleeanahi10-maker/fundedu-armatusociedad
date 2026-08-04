@@ -1,0 +1,163 @@
+import { useState } from 'react'
+
+// Paleta oficial FundEdu (Manual de Marketing, sección 3.1)
+const PALETTE = ['#0396A6', '#0AA6A6', '#2EA684', '#5ABF69', '#83D95B']
+
+const STEPS = [
+  {
+    icon: 'cards',
+    title: 'Bienvenido al taller',
+    body: 'Hoy vas a construir empresas reales desde cero. Trabajando en equipo, con estrategia y un poco de suerte.',
+  },
+  {
+    icon: 'target',
+    title: 'El objetivo',
+    body: 'Existen 11 tipos de sociedad. Tu equipo gana armando la mayor cantidad posible, cada una con todas sus características.',
+  },
+  {
+    icon: 'group',
+    title: 'Formen equipos',
+    body: 'Grupos de 6 a 8 personas, en círculo. Cada equipo recibe 6 cartas al azar para empezar.',
+  },
+  {
+    icon: 'dice',
+    title: 'Cada ronda, un dado',
+    body: 'El número que sale marca cuántas cartas entrega tu equipo. A cambio, reciben cartas nuevas al azar.',
+  },
+  {
+    icon: 'flag',
+    title: '¡Alto al juego!',
+    body: 'Si completas una sociedad con todas sus características, grita "¡Alto al juego!". Si es correcto, suma un punto.',
+  },
+  {
+    icon: 'trophy',
+    title: 'Gana quien más construye',
+    body: 'El taller termina cuando se cierran las 11 sociedades. Gana el equipo con más sociedades completas.',
+  },
+]
+
+function Icon({ name }) {
+  const common = { width: 28, height: 28, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round' }
+  switch (name) {
+    case 'cards':
+      return (
+        <svg {...common}>
+          <rect x="3" y="6" width="12" height="15" rx="2" transform="rotate(-8 9 13.5)" />
+          <rect x="8" y="4" width="12" height="15" rx="2" />
+        </svg>
+      )
+    case 'target':
+      return (
+        <svg {...common}>
+          <circle cx="12" cy="12" r="8" />
+          <circle cx="12" cy="12" r="4" />
+          <circle cx="12" cy="12" r="0.5" />
+        </svg>
+      )
+    case 'group':
+      return (
+        <svg {...common}>
+          <circle cx="8" cy="9" r="3" />
+          <circle cx="16" cy="9" r="3" />
+          <path d="M2 20c0-3.3 2.7-6 6-6s6 2.7 6 6" />
+          <path d="M10 20c0-3.3 2.7-6 6-6s6 2.7 6 6" />
+        </svg>
+      )
+    case 'dice':
+      return (
+        <svg {...common}>
+          <rect x="3" y="3" width="18" height="18" rx="4" />
+          <circle cx="8" cy="8" r="1" fill="currentColor" />
+          <circle cx="16" cy="8" r="1" fill="currentColor" />
+          <circle cx="12" cy="12" r="1" fill="currentColor" />
+          <circle cx="8" cy="16" r="1" fill="currentColor" />
+          <circle cx="16" cy="16" r="1" fill="currentColor" />
+        </svg>
+      )
+    case 'flag':
+      return (
+        <svg {...common}>
+          <path d="M5 3v18" />
+          <path d="M5 4h11l-2.5 4L16 12H5" />
+        </svg>
+      )
+    case 'trophy':
+      return (
+        <svg {...common}>
+          <path d="M8 4h8v4a4 4 0 0 1-8 0V4Z" />
+          <path d="M8 5H5a3 3 0 0 0 3 5" />
+          <path d="M16 5h3a3 3 0 0 1-3 5" />
+          <path d="M10 15h4" />
+          <path d="M12 12v6" />
+          <path d="M8 20h8" />
+        </svg>
+      )
+    default:
+      return null
+  }
+}
+
+export default function App() {
+  const [step, setStep] = useState(0)
+  const total = STEPS.length
+  const isLast = step === total - 1
+  const current = STEPS[step]
+  const accent = PALETTE[step % PALETTE.length]
+
+  const next = () => setStep((s) => Math.min(s + 1, total - 1))
+  const back = () => setStep((s) => Math.max(s - 1, 0))
+  const restart = () => setStep(0)
+
+  return (
+    <div className="stage">
+      <div className="stage-bg" />
+
+      <div className="wrap">
+        <header className="topbar">
+          <span className="brand">FundEdu</span>
+          <span className="step-count">{step + 1} / {total}</span>
+        </header>
+
+        <div className="dots">
+          {STEPS.map((_, i) => (
+            <span
+              key={i}
+              className={`dot ${i === step ? 'dot-active' : ''} ${i < step ? 'dot-done' : ''}`}
+              style={{ '--dot-color': PALETTE[i % PALETTE.length] }}
+            />
+          ))}
+        </div>
+
+        <div className="card-slot">
+          <article className="card" key={step}>
+            <div className="card-flap" style={{ background: accent }}>
+              <div className="card-flap-icon" style={{ color: accent }}>
+                <Icon name={current.icon} />
+              </div>
+            </div>
+            <div className="card-body">
+              <h1 className="card-title">{current.title}</h1>
+              <p className="card-text">{current.body}</p>
+            </div>
+          </article>
+        </div>
+
+        <footer className="actions">
+          <button className="btn-ghost" onClick={back} disabled={step === 0}>
+            Atrás
+          </button>
+
+          {!isLast ? (
+            <button className="btn-primary" onClick={next} style={{ background: `linear-gradient(120deg, ${accent}, ${PALETTE[(step + 1) % PALETTE.length]})` }}>
+              Siguiente
+            </button>
+          ) : (
+            <button className="btn-primary" onClick={restart} style={{ background: `linear-gradient(120deg, ${PALETTE[0]}, ${PALETTE[4]})` }}>
+              Empezar de nuevo
+            </button>
+          )}
+        </footer>
+      </div>
+    </div>
+  )
+}
